@@ -46,6 +46,9 @@ updates:
           - "typescript-eslint"
           - "@typescript-eslint/*"
           - "globals"
+      emnapi-wasm-tooling:
+        patterns:
+          - "@emnapi/*"
 
   - package-ecosystem: "github-actions"
     directory: "/"

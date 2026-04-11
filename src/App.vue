@@ -4,10 +4,15 @@ import { useRoute } from 'vue-router';
 
 import { useFlightGearHostFromRoute } from '@/composables/useFlightGearHostFromRoute';
 import { usePhiBootstrapTheme } from '@/composables/usePhiBootstrapTheme';
+import PhiWidgetDock from '@/components/PhiWidgetDock.vue';
+import { usePhiAppConfigStore } from '@/stores/phiAppConfigStore';
+import { usePhiWidgetDockStore } from '@/stores/phiWidgetDockStore';
 import { fgfsHostFromQuery } from '@/utils/fgfsFromRoute';
 
 const route = useRoute();
 const isDark = usePhiBootstrapTheme();
+const phiAppConfig = usePhiAppConfigStore();
+const phiWidgetDock = usePhiWidgetDockStore();
 
 function setTheme(dark: boolean) {
   isDark.value = dark;
@@ -38,7 +43,10 @@ const connectionBadgeClass = computed(() => {
 
 <template>
   <div class="phi2-app d-flex flex-column overflow-hidden">
-    <header class="phi2-header border-bottom border-secondary shadow-sm flex-shrink-0">
+    <header
+      class="phi2-header border-bottom border-secondary shadow-sm flex-shrink-0"
+      :class="{ 'phi2-header-compact': phiAppConfig.compactHeader }"
+    >
       <div class="container-fluid py-2 px-3">
         <div class="d-flex flex-wrap align-items-center gap-3">
           <RouterLink
@@ -60,13 +68,19 @@ const connectionBadgeClass = computed(() => {
 
           <nav class="phi2-main-nav ms-lg-auto" aria-label="Main">
             <ul class="nav flex-wrap align-items-center gap-1 mb-0">
-              <li class="nav-item">
+              <li v-if="phiAppConfig.isNavRouteVisible('home')" class="nav-item">
                 <RouterLink class="nav-link py-2 px-3" :to="{ name: 'home', query: linkQuery }">Home</RouterLink>
               </li>
-              <li class="nav-item">
-                <RouterLink class="nav-link py-2 px-3" :to="{ name: 'aircraft', query: linkQuery }">Aircraft</RouterLink>
+              <li v-if="phiAppConfig.isNavRouteVisible('aircraft-overview')" class="nav-item">
+                <RouterLink
+                  class="nav-link py-2 px-3"
+                  :class="{ active: route.path.startsWith('/aircraft') }"
+                  :to="{ name: 'aircraft-overview', query: linkQuery }"
+                >
+                  Aircraft
+                </RouterLink>
               </li>
-              <li class="nav-item">
+              <li v-if="phiAppConfig.isNavRouteVisible('environment-datetime')" class="nav-item">
                 <RouterLink
                   class="nav-link py-2 px-3"
                   :class="{ active: route.path.startsWith('/environment') }"
@@ -75,13 +89,13 @@ const connectionBadgeClass = computed(() => {
                   Environment
                 </RouterLink>
               </li>
-              <li class="nav-item">
+              <li v-if="phiAppConfig.isNavRouteVisible('map')" class="nav-item">
                 <RouterLink class="nav-link py-2 px-3" :to="{ name: 'map', query: linkQuery }">Map</RouterLink>
               </li>
-              <li class="nav-item">
+              <li v-if="phiAppConfig.isNavRouteVisible('tools')" class="nav-item">
                 <RouterLink class="nav-link py-2 px-3" :to="{ name: 'tools', query: linkQuery }">Tools</RouterLink>
               </li>
-              <li class="nav-item">
+              <li v-if="phiAppConfig.isNavRouteVisible('simulator-overview')" class="nav-item">
                 <RouterLink
                   class="nav-link py-2 px-3"
                   :class="{ active: route.path.startsWith('/simulator') }"
@@ -90,16 +104,33 @@ const connectionBadgeClass = computed(() => {
                   Simulator
                 </RouterLink>
               </li>
-              <li class="nav-item">
+              <li v-if="phiAppConfig.isNavRouteVisible('help')" class="nav-item">
                 <RouterLink class="nav-link py-2 px-3" :to="{ name: 'help', query: linkQuery }">Help</RouterLink>
               </li>
-              <li class="nav-item">
+              <li v-if="phiAppConfig.isNavRouteVisible('settings')" class="nav-item">
                 <RouterLink class="nav-link py-2 px-3" :to="{ name: 'settings', query: linkQuery }">
                   <i class="bi bi-gear-fill me-1" aria-hidden="true" />
                   Settings
                 </RouterLink>
               </li>
               <li class="nav-item align-self-center ms-lg-2 pt-1 pt-lg-0">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  :title="phiWidgetDock.dockVisible ? 'Hide widget panel' : 'Show widget panel'"
+                  :aria-pressed="phiWidgetDock.dockVisible"
+                  @click="phiWidgetDock.toggleDockVisible()"
+                >
+                  <i
+                    :class="phiWidgetDock.dockVisible ? 'bi bi-layout-sidebar-inset-reverse' : 'bi bi-layout-sidebar'"
+                    aria-hidden="true"
+                  />
+                  <span class="visually-hidden">
+                    {{ phiWidgetDock.dockVisible ? 'Hide widget panel' : 'Show widget panel' }}
+                  </span>
+                </button>
+              </li>
+              <li class="nav-item align-self-center pt-1 pt-lg-0">
                 <div class="btn-group btn-group-sm" role="group" aria-label="Color theme">
                   <button
                     type="button"
@@ -131,8 +162,13 @@ const connectionBadgeClass = computed(() => {
       </div>
     </header>
 
-    <main class="phi2-main w-100">
-      <router-view />
+    <main class="phi2-main w-100 d-flex flex-column">
+      <div class="phi2-main-split">
+        <div class="phi2-main-primary">
+          <router-view />
+        </div>
+        <PhiWidgetDock />
+      </div>
     </main>
 
     <footer class="phi2-footer border-top border-secondary flex-shrink-0">
@@ -144,7 +180,7 @@ const connectionBadgeClass = computed(() => {
           <span class="text-secondary mx-1">·</span>
           <span>{{ year }}</span>
         </div>
-        <div class="phi2-footer-status d-flex flex-wrap align-items-center gap-2 ms-md-auto">
+        <div v-if="phiAppConfig.showFooterConnection" class="phi2-footer-status d-flex flex-wrap align-items-center gap-2 ms-md-auto">
           <span
             class="badge rounded-pill align-middle"
             :class="connectionBadgeClass"
@@ -188,9 +224,32 @@ body {
   background-color: var(--bs-body-bg);
 }
 
-/** Fills viewport; only this region scrolls (header/footer stay visible). */
+/** Fills viewport; primary column scrolls; widget dock scrolls independently (header/footer stay visible). */
 .phi2-main {
   flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/**
+ * Row between primary content and widget dock. {@code flex: 1 1 0} + {@code min-height: 0} keeps this row
+ * viewport-bounded so {@code .phi2-main-primary} can scroll (Bootstrap {@code flex-grow-1} alone leaves
+ * {@code flex-basis: auto} and the row grows with content, which disables scrolling).
+ */
+.phi2-main-split {
+  display: flex;
+  flex-direction: row;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.phi2-main-primary {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -203,6 +262,11 @@ body {
 .phi2-header {
   background: linear-gradient(180deg, var(--phi2-header-top) 0%, var(--phi2-header-bottom) 100%);
   border-color: var(--bs-border-color-translucent) !important;
+}
+
+.phi2-header.phi2-header-compact .container-fluid {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
 }
 
 html[data-bs-theme='dark'] {

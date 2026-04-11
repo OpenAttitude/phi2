@@ -1,5 +1,13 @@
 <script setup lang="ts">
+import PhiDemoSnapshotWidget from '@/components/widgets/PhiDemoSnapshotWidget.vue';
 import { usePhiDemoPropertyBindings } from '@/composables/usePhiDemoPropertyBindings';
+import { usePhiWidgetDockItem } from '@/composables/usePhiWidgetDockItem';
+
+usePhiWidgetDockItem({
+  id: 'phi2-home-snapshot',
+  order: 10,
+  component: PhiDemoSnapshotWidget,
+});
 
 const {
   utcDaySeconds,
@@ -23,7 +31,7 @@ function formatNumber(value: unknown, digits: number): string {
 
 <template>
   <div class="phi2-shell text-body py-4">
-    <div class="container pb-4">
+    <div class="container-fluid pb-4 px-3">
       <p class="text-secondary small mb-4">
         Vue shell for the next-generation Phi front end. Uses the same <code class="text-info">?fgfs=</code> host
         convention and <code class="text-info">@openattitude/core</code> PropertyListener wiring as the Seneca II

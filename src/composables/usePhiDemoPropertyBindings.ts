@@ -1,3 +1,4 @@
+import { PHI_FG_HEADING_EPSILON, PHI_FG_LAT_LON_EPSILON } from '@/config/phiFgSubscriptionEpsilons';
 import { useFlightGearPanelPropertiesStore } from '@openattitude/core';
 
 /**
@@ -12,9 +13,15 @@ export function usePhiDemoPropertyBindings() {
     '/instrumentation/altimeter/indicated-altitude-ft',
     { e: 0.2 },
   );
-  const headingDeg = flightGearPanelPropertiesStore.subscribe('/orientation/heading-deg', { e: 0.2 });
-  const latitudeDeg = flightGearPanelPropertiesStore.subscribe('/position/latitude-deg', { e: 0.000001 });
-  const longitudeDeg = flightGearPanelPropertiesStore.subscribe('/position/longitude-deg', { e: 0.000001 });
+  const headingDeg = flightGearPanelPropertiesStore.subscribe('/orientation/heading-deg', {
+    e: PHI_FG_HEADING_EPSILON,
+  });
+  const latitudeDeg = flightGearPanelPropertiesStore.subscribe('/position/latitude-deg', {
+    e: PHI_FG_LAT_LON_EPSILON,
+  });
+  const longitudeDeg = flightGearPanelPropertiesStore.subscribe('/position/longitude-deg', {
+    e: PHI_FG_LAT_LON_EPSILON,
+  });
   const indicatedAirspeedKt = flightGearPanelPropertiesStore.subscribe(
     '/instrumentation/airspeed-indicator/indicated-speed-kt',
     { e: 0.2 },

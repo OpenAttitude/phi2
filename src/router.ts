@@ -12,8 +12,30 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/aircraft',
-    name: 'aircraft',
-    component: () => import('./views/AircraftView.vue'),
+    component: () => import('./views/aircraft/AircraftLayout.vue'),
+    redirect: { name: 'aircraft-overview' },
+    children: [
+      {
+        path: 'overview',
+        name: 'aircraft-overview',
+        component: () => import('./views/aircraft/AircraftOverviewView.vue'),
+      },
+      {
+        path: 'help',
+        name: 'aircraft-help',
+        component: () => import('./views/aircraft/AircraftHelpView.vue'),
+      },
+      {
+        path: 'checklists',
+        name: 'aircraft-checklists',
+        component: () => import('./views/aircraft/AircraftChecklistsView.vue'),
+      },
+      {
+        path: 'mass-balance',
+        name: 'aircraft-mass-balance',
+        component: () => import('./views/aircraft/AircraftMassBalanceView.vue'),
+      },
+    ],
   },
   {
     path: '/environment',

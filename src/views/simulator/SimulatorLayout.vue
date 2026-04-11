@@ -9,7 +9,7 @@ const linkQuery = computed(() => ({ ...route.query }));
 </script>
 
 <template>
-  <div class="container py-4 text-body">
+  <div class="container-fluid py-4 px-3 text-body">
     <header class="mb-4">
       <h1 class="h3 mb-1">Simulator</h1>
       <p class="text-secondary small mb-0">
