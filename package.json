@@ -8,8 +8,8 @@
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "overrides": {
-    "@emnapi/core": "1.9.2",
-    "@emnapi/runtime": "1.9.2"
+    "@emnapi/core": "1.10.0",
+    "@emnapi/runtime": "1.10.0"
   },
   "scripts": {
     "dev": "vite",
@@ -31,8 +31,8 @@
     "vue-router": "^5.0.4"
   },
   "devDependencies": {
-    "@emnapi/core": "1.9.2",
-    "@emnapi/runtime": "1.9.2",
+    "@emnapi/core": "1.10.0",
+    "@emnapi/runtime": "1.10.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^25.5.0",
     "@vitejs/plugin-vue": "^6.0.5",
